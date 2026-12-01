@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#6E1B26">
-<title>Usha Dining · Waitlist</title>
+<title>Waitlist</title>
 <style>
 :root{
   --bg:#FAF5EC; --card:#FFFDF9; --ink:#2B1B15; --muted:#7A6A60; --line:#EADFCF;
@@ -40,7 +40,7 @@ a{color:var(--brand)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 14px;font-weight:600;font-size:14px;cursor:pointer;text-decoration:none;color:var(--ink);white-space:nowrap;transition:background .15s,border-color .15s}
 .btn:hover{border-color:#D8C8B2;background:#FFF8EE}
 .btn.primary{background:var(--brand);border-color:var(--brand);color:#FFF6EA}
-.btn.primary:hover{background:var(--brand-2)}
+.btn.primary:hover{filter:brightness(1.12)}
 .btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
 .btn.wa{background:#1F8F55;border-color:#1F8F55;color:#fff}
 .btn.wa:hover{background:#18784A}
@@ -155,17 +155,17 @@ label.f{display:block;font-size:12px;font-weight:600;color:var(--muted);text-tra
 <div class="toast" id="toast"></div>
 <script>
 /* ============================================================
-   CONFIG — edit these for Usha Dining
+   CONFIG
    Leave supabaseUrl / supabaseAnonKey blank to run in DEMO mode
-   (data stays in this browser only).
+   (one sample restaurant, data stays in this browser only).
+   Each restaurant's name, logo letter, colour and phone live in the
+   database and are edited from the host screen's ⚙︎ Settings.
    ============================================================ */
 const CONFIG = {
-  restaurantName: "Usha Dining",
-  restaurantShort: "U",               // letter in the round logo
-  restaurantPhone: "",                // e.g. "+919876543210" — shown as "Call restaurant" to guests
+  appName: "Waitlist",
   supabaseUrl: "",                    // e.g. "https://abcd1234.supabase.co"
   supabaseAnonKey: "",                // Supabase "anon public" key
-  publicBaseUrl: ""                   // e.g. "https://wait.ushadining.com/" — base for links sent to guests. Blank = this page's address
+  publicBaseUrl: ""                   // e.g. "https://aneesmulla-git.github.io/waitlist/" — base for links sent to guests. Blank = this page's address
 };
 
 const LIVE = !!(CONFIG.supabaseUrl && CONFIG.supabaseAnonKey);
@@ -188,11 +188,24 @@ function showPhone(p){ return p && p.startsWith('91') && p.length === 12 ? `+91 
 const SEAT = {any:'Any seating', indoor:'Indoor', outdoor:'Outdoor'};
 const base = () => CONFIG.publicBaseUrl || location.href.split('#')[0];
 const guestLink = id => base() + '#t=' + id;
-const joinLink = () => base() + '#join';
+const joinLink = () => base() + '#join=' + (R.slug || '');
 const wa = (phone, text) => `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
 const firstName = n => String(n||'').trim().split(/\s+/)[0];
-const msgLink = r => `Hi ${firstName(r.name)}, you're on the waitlist at ${CONFIG.restaurantName} (party of ${r.party_size}, ticket #${r.ticket_no}). Track your place in the queue live here: ${guestLink(r.id)}`;
-const msgReady = r => `Hi ${firstName(r.name)}, your table at ${CONFIG.restaurantName} is ready! Please come to the host stand in the next 10 minutes. Ticket #${r.ticket_no}.`;
+const msgLink = r => `Hi ${firstName(r.name)}, you're on the waitlist at ${R.name} (party of ${r.party_size}, ticket #${r.ticket_no}). Track your place in the queue live here: ${guestLink(r.id)}`;
+const msgReady = r => `Hi ${firstName(r.name)}, your table at ${R.name} is ready! Please come to the host stand in the next 10 minutes. Ticket #${r.ticket_no}.`;
+
+/* current restaurant's branding */
+let R = {name: CONFIG.appName, short: 'W', color: '#6E1B26', slug: '', phone: ''};
+function applyBrand(r){
+  if (!r) return;
+  const color = /^#[0-9a-fA-F]{6}$/.test(r.brand_color || '') ? r.brand_color : '#6E1B26';
+  R = {id: r.id, slug: r.slug || '', name: r.name || CONFIG.appName, phone: r.phone || '',
+       short: ((r.short_name || r.name || 'W').trim()[0] || 'W').toUpperCase(), color};
+  document.documentElement.style.setProperty('--brand', color);
+  document.querySelector('meta[name=theme-color]').setAttribute('content', color);
+  document.querySelectorAll('.mark .logo').forEach(el => el.textContent = R.short);
+  document.querySelectorAll('.mark .nm').forEach(el => el.textContent = R.name);
+}
 function toast(t){ const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(()=>el.classList.remove('on'), 2200); }
 async function copy(text, inputEl){ try { await navigator.clipboard.writeText(text); toast('Link copied'); } catch(e){ if (inputEl){ inputEl.focus(); inputEl.select(); } toast('Press Ctrl/Cmd + C to copy'); } }
 class AuthError extends Error {}
@@ -201,13 +214,14 @@ function ticketView(w, rows, s){
   return { id:w.id, ticket_no:w.ticket_no, first_name:firstName(w.name), party_size:w.party_size, seating:w.seating,
     status:w.status, created_at:w.created_at, notified_at:w.notified_at,
     ahead: rows.filter(x => x.status === 'waiting' && x.created_at < w.created_at).length,
-    minutes_per_party: s.minutes_per_party, restaurant_phone: s.restaurant_phone };
+    restaurant: s };
 }
 
-/* ---------------- Demo backend (this browser only) ---------------- */
+/* ---------------- Demo backend (this browser only, one sample restaurant) ---------------- */
+const DEMO_RESTAURANT = {id:'demo', slug:'usha-dining', name:'Usha Dining', short_name:'U', brand_color:'#6E1B26', phone:'', minutes_per_party:8, accepting_self_checkin:true};
 const Local = {
-  KEY: 'usha_waitlist_demo_v1',
-  load(){ const d = store.get(this.KEY) || {}; d.rows = d.rows || []; d.settings = Object.assign({minutes_per_party:8, accepting_self_checkin:true, restaurant_phone:CONFIG.restaurantPhone}, d.settings || {}); return d; },
+  KEY: 'waitlist_demo_v2',
+  load(){ const d = store.get(this.KEY) || {}; d.rows = d.rows || []; d.settings = Object.assign({}, DEMO_RESTAURANT, d.settings || {}); return d; },
   save(d){ store.set(this.KEY, d); },
   async isStaff(){ return true; },
   async listActive(){ return this.load().rows.filter(r => r.status === 'waiting' || r.status === 'notified').sort(byCreated); },
@@ -220,8 +234,8 @@ const Local = {
   async getSettings(){ return this.load().settings; },
   async saveSettings(s){ const d = this.load(); Object.assign(d.settings, s); this.save(d); },
   async getTicket(id){ const d = this.load(); const w = d.rows.find(r => r.id === id); return w ? ticketView(w, d.rows, d.settings) : null; },
-  async queueStatus(){ const d = this.load(); return Object.assign({waiting: d.rows.filter(r => r.status === 'waiting').length}, d.settings); },
-  async join(p){ const s = this.load().settings; if (!s.accepting_self_checkin) throw new Error('not_accepting'); return (await this.add(Object.assign({}, p, {source:'self'}))).id; },
+  async queueStatus(slug){ const d = this.load(); if (slug && slug !== d.settings.slug) return null; return {waiting: d.rows.filter(r => r.status === 'waiting').length, restaurant: d.settings}; },
+  async join(slug, p){ const s = this.load().settings; if (!s.accepting_self_checkin) throw new Error('not_accepting'); return (await this.add(Object.assign({}, p, {source:'self'}))).id; },
   async leave(id){ const d = this.load(); const r = d.rows.find(x => x.id === id); if (r && (r.status === 'waiting' || r.status === 'notified')) { r.status = 'cancelled'; r.closed_at = new Date().toISOString(); } this.save(d); }
 };
 
@@ -258,11 +272,11 @@ const Live = {
   listToday(){ return this.req('/rest/v1/waitlist?select=*&order=created_at.asc&created_at=gte.' + encodeURIComponent(istMidnight().toISOString()), {auth:true}); },
   async add(p){ const r = await this.req('/rest/v1/waitlist', {method:'POST', body:Object.assign({source:'host'}, p), auth:true, prefer:'return=representation'}); return r[0]; },
   update(id, patch){ return this.req('/rest/v1/waitlist?id=eq.' + encodeURIComponent(id), {method:'PATCH', body:patch, auth:true}); },
-  async getSettings(){ const r = await this.req('/rest/v1/settings?id=eq.1&select=*', {auth:true}); return r[0] || {minutes_per_party:8, accepting_self_checkin:true}; },
-  saveSettings(s){ return this.req('/rest/v1/settings?id=eq.1', {method:'PATCH', body:s, auth:true}); },
+  async getSettings(){ const r = await this.req('/rest/v1/restaurants?select=*&limit=1', {auth:true}); if (!r[0]) throw new Error('no_restaurant'); return r[0]; },
+  saveSettings(s){ return this.req('/rest/v1/restaurants?id=eq.' + encodeURIComponent(R.id), {method:'PATCH', body:s, auth:true}); },
   async getTicket(id){ try { return await this.rpc('get_ticket', {p_id:id}); } catch(e){ if (/uuid/i.test(e.message)) return null; throw e; } },
-  queueStatus(){ return this.rpc('queue_status'); },
-  join(p){ return this.rpc('join_queue', {p_name:p.name, p_phone:p.phone, p_party_size:p.party_size, p_seating:p.seating}); },
+  queueStatus(slug){ return this.rpc('queue_status', {p_slug:slug}); },
+  join(slug, p){ return this.rpc('join_queue', {p_slug:slug, p_name:p.name, p_phone:p.phone, p_party_size:p.party_size, p_seating:p.seating}); },
   leave(id){ return this.rpc('leave_queue', {p_id:id}); }
 };
 
@@ -275,10 +289,10 @@ function clearTimers(){ timers.forEach(clearInterval); timers = []; }
 function demoStrip(){
   if (LIVE) return '';
   const last = store.get('usha_last_ticket');
-  return `<div class="demo"><span><b>Demo mode</b> · data is saved only in this browser</span>
-    <a href="#host">Host screen</a><a href="#join">Guest self check-in</a>${last ? `<a href="#t=${esc(last)}">Last guest ticket</a>` : ''}</div>`;
+  return `<div class="demo"><span><b>Demo mode</b> · sample restaurant, data is saved only in this browser</span>
+    <a href="#host">Host screen</a><a href="#join=${esc(DEMO_RESTAURANT.slug)}">Guest self check-in</a>${last ? `<a href="#t=${esc(last)}">Last guest ticket</a>` : ''}</div>`;
 }
-const markHTML = sub => `<div class="mark"><div class="logo">${esc(CONFIG.restaurantShort)}</div><div><div class="nm">${esc(CONFIG.restaurantName)}</div><div class="sub">${esc(sub)}</div></div></div>`;
+const markHTML = sub => `<div class="mark"><div class="logo">${esc(R.short)}</div><div><div class="nm">${esc(R.name)}</div><div class="sub">${esc(sub)}</div></div></div>`;
 const bellSVG = '<svg viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z"/></svg>';
 
 /* ---------------- Router ---------------- */
@@ -286,7 +300,8 @@ function route(){
   clearTimers();
   const h = decodeURIComponent(location.hash.slice(1));
   if (h.startsWith('t=')) return renderTicket(h.slice(2));
-  if (h === 'join') return renderJoin();
+  if (h.startsWith('join=')) return renderJoin(h.slice(5).toLowerCase());
+  if (h === 'join') return renderJoin(LIVE ? '' : DEMO_RESTAURANT.slug);
   return renderHost();
 }
 window.addEventListener('hashchange', route);
@@ -330,6 +345,11 @@ async function renderHost(){
       </form>
       <div class="card settings ${hostState.settingsOpen?'':'hidden'}" id="setc">
         <h2>Settings</h2>
+        <label class="f">Restaurant name</label><input class="in" id="sname" maxlength="60">
+        <div style="display:flex;gap:12px">
+          <div style="flex:1"><label class="f">Logo letter</label><input class="in" id="sshort" maxlength="2"></div>
+          <div style="flex:1"><label class="f">Brand colour</label><input class="in" id="scol" type="color" style="height:46px;padding:4px"></div>
+        </div>
         <label class="f">Average minutes per table turn</label><input class="in" id="smpp" type="number" min="1" max="120">
         <p class="muted" style="font-size:12px;margin:6px 0 0">Used to estimate wait: (tables ahead + 1) × this number.</p>
         <label class="f">Restaurant phone (shown to guests)</label><input class="in" id="sph" placeholder="+91 98765 43210">
@@ -346,11 +366,16 @@ async function renderHost(){
   </div>`;
 
   const $ = id => document.getElementById(id);
-  let settings = {minutes_per_party:8, accepting_self_checkin:true, restaurant_phone:''};
+  let settings = {minutes_per_party:8, accepting_self_checkin:true, phone:''};
   let active = [];
 
-  const fillSettings = () => { $('smpp').value = settings.minutes_per_party; $('sph').value = settings.restaurant_phone || ''; $('sacc').checked = !!settings.accepting_self_checkin; };
-  try { settings = await B.getSettings(); fillSettings(); } catch(e){ if (e instanceof AuthError) return renderLogin('Session expired — please sign in again.'); }
+  const fillSettings = () => { $('sname').value = settings.name || ''; $('sshort').value = settings.short_name || ''; $('scol').value = R.color;
+    $('smpp').value = settings.minutes_per_party; $('sph').value = settings.phone || ''; $('sacc').checked = !!settings.accepting_self_checkin; $('jl').value = joinLink(); };
+  try { settings = await B.getSettings(); applyBrand(settings); fillSettings(); document.title = 'Host · ' + R.name; }
+  catch(e){
+    if (e instanceof AuthError) return renderLogin('Session expired — please sign in again.');
+    if (e.message === 'no_restaurant') { Live.logout(); return renderLogin("This login isn't linked to a restaurant yet."); }
+  }
 
   // form
   $('addf').querySelectorAll('.stepper button').forEach(b => b.onclick = () => { hostState.size = Math.min(30, Math.max(1, hostState.size + (+b.dataset.d))); $('fs').textContent = hostState.size; });
@@ -379,8 +404,9 @@ async function renderHost(){
   $('gear').onclick = () => { hostState.settingsOpen = !hostState.settingsOpen; $('setc').classList.toggle('hidden', !hostState.settingsOpen); };
   $('jlc').onclick = () => copy(joinLink(), $('jl'));
   $('ssave').onclick = async () => {
-    const s = {minutes_per_party: Math.min(120, Math.max(1, parseInt($('smpp').value)||8)), restaurant_phone: $('sph').value.trim() || null, accepting_self_checkin: $('sacc').checked};
-    try { await B.saveSettings(s); Object.assign(settings, s); toast('Settings saved'); paintPills(); } catch(e){ toast(e.message); }
+    const s = {name: $('sname').value.trim() || settings.name, short_name: $('sshort').value.trim().slice(0,2) || null, brand_color: $('scol').value,
+      minutes_per_party: Math.min(120, Math.max(1, parseInt($('smpp').value)||8)), phone: $('sph').value.trim() || null, accepting_self_checkin: $('sacc').checked};
+    try { await B.saveSettings(s); Object.assign(settings, s); applyBrand(settings); document.title = 'Host · ' + R.name; toast('Settings saved'); paintPills(); } catch(e){ toast(e.message); }
   };
   if ($('logout')) $('logout').onclick = () => { Live.logout(); route(); };
 
@@ -464,16 +490,18 @@ async function renderHost(){
 /* ================= GUEST TICKET ================= */
 async function renderTicket(id){
   let lastStatus = null, leaveArmed = false;
-  app.innerHTML = `${demoStrip()}<div class="guest">${markHTML('Waitlist')}<div id="tw"><div class="empty">Loading your place in line…</div></div></div>`;
+  app.innerHTML = `${demoStrip()}<div class="guest"><div id="gm" style="visibility:hidden">${markHTML('Waitlist')}</div><div id="tw"><div class="empty">Loading your place in line…</div></div></div>`;
   const tw = document.getElementById('tw');
   async function load(){
     let t;
     try { t = await B.getTicket(id); } catch(e){ return; }
-    if (!t) { tw.innerHTML = `<div class="card center"><h2>Ticket not found</h2><p class="muted">This link may be old or mistyped. Please check with our host.</p></div>`; return; }
+    if (!t) { tw.innerHTML = `<div class="card center"><h2>Ticket not found</h2><p class="muted">This link may be old or mistyped. Please check with the host.</p></div>`; return; }
+    applyBrand(t.restaurant); document.getElementById('gm').style.visibility = 'visible';
+    t.minutes_per_party = t.restaurant && t.restaurant.minutes_per_party;
     if (lastStatus && lastStatus !== 'notified' && t.status === 'notified') { try { navigator.vibrate && navigator.vibrate([300,150,300]); } catch(e){} }
     lastStatus = t.status;
-    document.title = t.status === 'notified' ? '🔔 Your table is ready · ' + CONFIG.restaurantName : (t.status === 'waiting' ? `#${t.ahead + 1} in line · ${CONFIG.restaurantName}` : CONFIG.restaurantName);
-    const phone = t.restaurant_phone || CONFIG.restaurantPhone;
+    document.title = t.status === 'notified' ? '🔔 Your table is ready · ' + R.name : (t.status === 'waiting' ? `#${t.ahead + 1} in line · ${R.name}` : R.name);
+    const phone = R.phone;
     let top = '', cls = '';
     if (t.status === 'waiting') {
       const n = t.ahead, shown = Math.min(n, 9);
@@ -492,14 +520,14 @@ async function renderTicket(id){
     } else {
       top = `<div class="bignum word" style="font-size:36px">${t.status === 'no_show' ? 'We missed you' : "You've left the waitlist"}</div>
         <div class="biglabel" style="font-weight:500">${t.status === 'no_show' ? "We called your name but couldn't find you." : 'Hope to see you another time.'}</div>
-        <div style="margin-top:16px"><a class="btn primary" href="#join">Join the waitlist again</a></div>`;
+        <div style="margin-top:16px"><a class="btn primary" href="#join=${esc(R.slug)}">Join the waitlist again</a></div>`;
     }
     const active = t.status === 'waiting' || t.status === 'notified';
     tw.innerHTML = `<div class="tk ${cls}"><div class="tk-top">${top}</div><div class="perf"></div>
       <div class="tk-details"><div><div class="k">Ticket</div><div class="v">#${esc(t.ticket_no)}</div></div>
       <div><div class="k">Party</div><div class="v">${esc(t.party_size)}</div></div>
       <div><div class="k">Joined</div><div class="v">${esc(fmtTime(t.created_at))}</div></div></div></div>
-      ${active ? `<div class="gactions">${phone ? `<a class="btn block" href="tel:${esc(phone.replace(/[^\d+]/g,''))}">Call ${esc(CONFIG.restaurantName)}</a>` : ''}
+      ${active ? `<div class="gactions">${phone ? `<a class="btn block" href="tel:${esc(phone.replace(/[^\d+]/g,''))}">Call ${esc(R.name)} · ${esc(phone)}</a>` : ''}
         ${leaveArmed ? `<button class="btn block danger" id="leave2">Yes, remove me from the waitlist</button><button class="btn block ghost" id="keep">Keep my place</button>`
                      : `<button class="btn block ghost danger" id="leave1">Leave waitlist</button>`}</div>` : ''}
       ${active ? `<div class="foot"><span class="live"></span>Updates automatically · ${esc(new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:'Asia/Kolkata'}))}<br>Keep this page open, or come back to the link anytime.</div>` : ''}`;
@@ -514,15 +542,18 @@ async function renderTicket(id){
 }
 
 /* ================= SELF CHECK-IN ================= */
-async function renderJoin(){
+async function renderJoin(slug){
   let size = 2, seating = 'any';
-  app.innerHTML = `${demoStrip()}<div class="guest join">${markHTML('Waitlist')}<div id="jw"><div class="empty">Loading…</div></div></div>`;
+  app.innerHTML = `${demoStrip()}<div class="guest join"><div id="gm" style="visibility:hidden">${markHTML('Waitlist')}</div><div id="jw"><div class="empty">Loading…</div></div></div>`;
   const jw = document.getElementById('jw');
-  let q;
-  try { q = await B.queueStatus(); } catch(e){ jw.innerHTML = `<div class="card center"><h2>Can't load the waitlist</h2><p class="muted">Please check with our host.</p></div>`; return; }
-  if (!q.accepting_self_checkin) { jw.innerHTML = `<div class="card center"><h2>Please see our host</h2><p class="muted">Online check-in is paused right now. Our host will add you to the list.</p></div>`; return; }
+  let q = null;
+  if (!slug) { jw.innerHTML = `<div class="card center"><h2>Scan the restaurant's QR code</h2><p class="muted">This link is missing the restaurant name. Please ask the host for the check-in QR code.</p></div>`; return; }
+  try { q = await B.queueStatus(slug); } catch(e){ jw.innerHTML = `<div class="card center"><h2>Can't load the waitlist</h2><p class="muted">Please check with the host.</p></div>`; return; }
+  if (!q) { jw.innerHTML = `<div class="card center"><h2>Restaurant not found</h2><p class="muted">This check-in link may be old or mistyped. Please ask the host.</p></div>`; return; }
+  applyBrand(q.restaurant); document.getElementById('gm').style.visibility = 'visible'; document.title = 'Join the waitlist · ' + R.name;
+  if (!q.restaurant.accepting_self_checkin) { jw.innerHTML = `<div class="card center"><h2>Please see our host</h2><p class="muted">Online check-in is paused right now. Our host will add you to the list.</p></div>`; return; }
   jw.innerHTML = `<h1>Join the waitlist</h1>
-    <p class="lead">${q.waiting ? `${q.waiting} ${q.waiting===1?'party':'parties'} waiting · about <b>${esc(estRange(q.waiting, q.minutes_per_party||8))}</b>` : 'No wait right now'}</p>
+    <p class="lead">${q.waiting ? `${q.waiting} ${q.waiting===1?'party':'parties'} waiting · about <b>${esc(estRange(q.waiting, q.restaurant.minutes_per_party||8))}</b>` : 'No wait right now'}</p>
     <form class="card" id="jf" style="margin-top:16px" autocomplete="on">
       <label class="f">Your name</label><input class="in" id="jn" maxlength="60" autocomplete="name" required>
       <label class="f">Mobile (WhatsApp)</label><div class="phone"><span>+91</span><input id="jp" inputmode="numeric" autocomplete="tel-national" maxlength="14" required></div>
@@ -541,7 +572,7 @@ async function renderJoin(){
     if (!name) return $('jerr').textContent = 'Please enter your name.';
     if (phone.length < 11 || phone.length > 15) return $('jerr').textContent = 'Please enter a valid 10-digit mobile number.';
     const btn = e.target.querySelector('.btn.primary'); btn.disabled = true;
-    try { const id = await B.join({name, phone, party_size:size, seating}); store.set('usha_last_ticket', id); location.hash = 't=' + id; }
+    try { const id = await B.join(slug, {name, phone, party_size:size, seating}); store.set('usha_last_ticket', id); location.hash = 't=' + id; }
     catch(err){ $('jerr').textContent = /not_accepting/.test(err.message) ? 'Online check-in just paused — please see our host.' : err.message; btn.disabled = false; }
   };
 }
