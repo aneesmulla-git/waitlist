@@ -163,9 +163,9 @@ label.f{display:block;font-size:12px;font-weight:600;color:var(--muted);text-tra
    ============================================================ */
 const CONFIG = {
   appName: "Waitlist",
-  supabaseUrl: "",                    // e.g. "https://abcd1234.supabase.co"
-  supabaseAnonKey: "",                // Supabase "anon public" key
-  publicBaseUrl: ""                   // e.g. "https://aneesmulla-git.github.io/waitlist/" — base for links sent to guests. Blank = this page's address
+  supabaseUrl: "https://aimmdrfiopylywqcmkly.supabase.co",
+  supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFpbW1kcmZpb3B5bHl3cWNta2x5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMTQyMTIsImV4cCI6MjExMTY5MDIxMn0.aJS_nGPkdxOdd2K5fDkDEwV9kRXdnKcA6-CUEMkZNmY", // "anon public" key — safe to publish
+  publicBaseUrl: "https://aneesmulla-git.github.io/waitlist/"                // e.g. "https://aneesmulla-git.github.io/waitlist/" — base for links sent to guests. Blank = this page's address
 };
 
 const LIVE = !!(CONFIG.supabaseUrl && CONFIG.supabaseAnonKey);
