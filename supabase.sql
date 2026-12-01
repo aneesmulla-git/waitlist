@@ -86,6 +86,12 @@ drop policy if exists staff_self on public.staff;
 create policy staff_self on public.staff for select to authenticated
   using (user_id = auth.uid());
 
+-- Table access for logged-in staff (rows are still limited by the policies above)
+grant usage on schema public to anon, authenticated;
+revoke all on public.waitlist, public.restaurants, public.staff from anon;
+grant select, insert, update, delete on public.waitlist to authenticated;
+grant select on public.restaurants, public.staff to authenticated;
+
 -- Staff may edit their restaurant's display settings, but not its slug or active flag
 revoke update on public.restaurants from authenticated;
 grant update (name, short_name, brand_color, phone, minutes_per_party, accepting_self_checkin)
