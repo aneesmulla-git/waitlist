@@ -1,5 +1,5 @@
 -- ============================================================
--- Nirog Desk: database setup for many clinics
+-- Clinic websites by Zelex: database setup for many clinics
 -- Run once in Supabase > SQL Editor. Safe to run again.
 -- Every table and function starts with "clinic", so it does not
 -- clash with other apps in the same project.
@@ -20,6 +20,7 @@ create table if not exists public.clinics (
   map_url      text check (map_url ~* '^https://' and char_length(map_url) <= 600),
   color        text not null default '#0B5563' check (color ~ '^#[0-9A-Fa-f]{6}$'),
   logo         text check (logo like 'data:image/%' and char_length(logo) <= 120000),
+  cover        text check (cover like 'data:image/%' and char_length(cover) <= 500000),
   reg_no       text check (char_length(reg_no) <= 60),
   reg_expiry   date,
   gstin        text check (char_length(gstin) <= 20),
@@ -31,7 +32,7 @@ create table if not exists public.clinics (
   notice       jsonb not null default '{}',
   compliance   jsonb not null default '{}',
   rates_changed_at timestamptz,
-  active       boolean not null default true,        -- you control these three, not the clinic
+  active       boolean not null default true,        -- Zelex controls these three, not the clinic
   plan         text not null default 'trial' check (plan in ('trial','monthly','yearly','lifetime')),
   paid_until   date,
   created_at   timestamptz not null default now()
@@ -176,24 +177,6 @@ create table if not exists public.clinic_stats (
   primary key (clinic_id, day)
 );
 
--- Clinics that asked you for a demo on the sales website
-create table if not exists public.clinic_leads (
-  id         uuid primary key default gen_random_uuid(),
-  name       text not null check (char_length(name) between 1 and 80),
-  clinic     text check (char_length(clinic) <= 120),
-  phone      text not null check (phone ~ '^[0-9]{10,15}$'),
-  email      text check (char_length(email) <= 120),
-  city       text check (char_length(city) <= 80),
-  kind       text check (char_length(kind) <= 40),
-  doctors    text check (char_length(doctors) <= 20),
-  needs      jsonb not null default '[]',
-  budget     text check (char_length(budget) <= 40),
-  message    text check (char_length(message) <= 1000),
-  wa_ok      boolean not null default false,
-  status     text not null default 'new' check (status in ('new','contacted','demo','won','lost')),
-  created_at timestamptz not null default now()
-);
-
 -- ---------- Who is asking ----------
 create or replace function public.clinic_my_id() returns uuid
 language sql stable security definer set search_path = public as $$
@@ -274,7 +257,7 @@ for each row execute function public.clinic_rate_change();
 -- ---------- Row level security: each clinic sees only its own rows ----------
 do $$ declare t text; p record; begin
   foreach t in array array['clinics','clinic_doctors','clinic_services','clinic_price_log','clinic_staff',
-      'clinic_platform_admins','clinic_patients','clinic_appointments','clinic_visits','clinic_bills','clinic_stats','clinic_leads'] loop
+      'clinic_platform_admins','clinic_patients','clinic_appointments','clinic_visits','clinic_bills','clinic_stats'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from anon, authenticated', t);
     for p in select policyname from pg_policies where schemaname = 'public' and tablename = t loop
@@ -319,15 +302,11 @@ create policy bills_all on public.clinic_bills for all to authenticated
   using (clinic_id = public.clinic_my_id()) with check (clinic_id = public.clinic_my_id());
 
 create policy stats_read on public.clinic_stats for select to authenticated using (clinic_id = public.clinic_my_id());
-create policy leads_read on public.clinic_leads for select to authenticated using (public.clinic_is_admin());
-create policy leads_edit on public.clinic_leads for update to authenticated
-  using (public.clinic_is_admin()) with check (public.clinic_is_admin());
 
 grant usage on schema public to anon, authenticated;
-grant update (status) on public.clinic_leads to authenticated;
-grant select on public.clinics, public.clinic_price_log, public.clinic_stats, public.clinic_leads to authenticated;
+grant select on public.clinics, public.clinic_price_log, public.clinic_stats to authenticated;
 -- Clinics can edit their profile, but not their web address, plan, expiry or on/off switch
-grant update (name, tagline, about, address, phone, whatsapp, email, map_url, color, logo, reg_no, reg_expiry, gstin,
+grant update (name, tagline, about, address, phone, whatsapp, email, map_url, color, logo, cover, reg_no, reg_expiry, gstin,
   upi_id, default_lang, auto_confirm, booking_on, booking_days, notice, compliance) on public.clinics to authenticated;
 grant select, insert, update, delete on public.clinic_doctors, public.clinic_services,
   public.clinic_patients, public.clinic_appointments to authenticated;
@@ -451,17 +430,7 @@ language sql security definer set search_path = public as $$
   on conflict (clinic_id, day) do update set views = x.views + excluded.views,
     whatsapp = x.whatsapp + excluded.whatsapp, calls = x.calls + excluded.calls $$;
 
-create or replace function public.clinic_lead(p jsonb) returns void
-language plpgsql security definer set search_path = public as $$
-begin
-  if (select count(*) from public.clinic_leads where created_at > now() - interval '1 hour') >= 40 then raise exception 'busy'; end if;
-  if jsonb_typeof(coalesce(p->'needs','[]')) <> 'array' or length((p->'needs')::text) > 600 then raise exception 'bad_input'; end if;
-  insert into public.clinic_leads (name, clinic, phone, email, city, kind, doctors, needs, budget, message, wa_ok)
-  values (trim(p->>'name'), p->>'clinic', p->>'phone', p->>'email', p->>'city', p->>'kind', p->>'doctors',
-    coalesce(p->'needs','[]'), p->>'budget', p->>'message', coalesce((p->>'wa_ok')::boolean, false));
-end $$;
-
--- ---------- For you, the seller ----------
+-- ---------- For Zelex ----------
 create or replace function public.clinic_admin_list() returns json
 language plpgsql stable security definer set search_path = public as $$
 begin
@@ -506,10 +475,10 @@ grant execute on function public.clinic_my_id(), public.clinic_my_role(), public
 grant execute on function public.clinic_site(text), public.clinic_taken(text,uuid,date),
   public.clinic_book(text,uuid,uuid,date,text,text,text,text,text), public.clinic_booking(uuid),
   public.clinic_cancel(uuid), public.clinic_board(text),
-  public.clinic_hit(text,text), public.clinic_lead(jsonb) to anon, authenticated;
+  public.clinic_hit(text,text) to anon, authenticated;
 
 -- ============================================================
--- MAKE YOURSELF THE SELLER ADMIN (once)
+-- MAKE YOURSELF THE ADMIN (once)
 -- 1) Authentication > Users > Add user: your email and a password, tick Auto Confirm
 -- 2) Run, with your email:
 --      insert into public.clinic_platform_admins

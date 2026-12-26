@@ -64,6 +64,11 @@ const T = {
   err_many:['This number already has 3 upcoming appointments. Please call the clinic.','इस नंबर पर पहले से 3 अपॉइंटमेंट हैं। कृपया क्लिनिक को कॉल करें।','या नंबरवर आधीच ३ अपॉइंटमेंट आहेत. कृपया क्लिनिकला कॉल करा.'],
   err_generic:['That did not go through. Check your connection and try again, or call the clinic.','अनुरोध नहीं भेजा जा सका। इंटरनेट जाँचकर फिर कोशिश करें, या क्लिनिक को कॉल करें।','विनंती पाठवता आली नाही. इंटरनेट तपासून पुन्हा प्रयत्न करा, किंवा क्लिनिकला कॉल करा.'],
   booking_off:['Online booking is closed right now. Please call the clinic.','ऑनलाइन बुकिंग अभी बंद है। कृपया क्लिनिक को कॉल करें।','ऑनलाइन बुकिंग सध्या बंद आहे. कृपया क्लिनिकला कॉल करा.'],
+  about:['About the clinic','क्लिनिक के बारे में','क्लिनिकविषयी'],
+  how:['How your visit works','आपकी विज़िट कैसे होगी','तुमची भेट कशी असेल'],
+  questions:['Common questions','आम सवाल','नेहमीचे प्रश्न'],
+  made_by:['Website by','वेबसाइट:','वेबसाइट:'],
+  emergency:['In an emergency, call 108 for an ambulance. Do not wait for a booking.','आपात स्थिति में एम्बुलेंस के लिए 108 पर कॉल करें। बुकिंग का इंतज़ार न करें।','आपत्कालीन स्थितीत रुग्णवाहिकेसाठी 108 वर कॉल करा. बुकिंगची वाट पाहू नका.'],
   /* bills and prescriptions */
   bill:['Bill','बिल','बिल'], estimate:['Estimate','अनुमान','अंदाजपत्रक'], prescription:['Prescription','पर्चा','प्रिस्क्रिप्शन'],
   patient:['Patient','मरीज़','रुग्ण'], doctor:['Doctor','डॉक्टर','डॉक्टर'], date:['Date','दिनांक','दिनांक'], number:['No.','क्र.','क्र.'],
@@ -94,6 +99,18 @@ const RIGHTS = [
   ['Ask for a second opinion.','दूसरे डॉक्टर की राय लेना।','दुसऱ्या डॉक्टरांचे मत घेणे.'],
   ['Privacy, confidentiality and respectful care.','निजता, गोपनीयता और सम्मानपूर्ण देखभाल।','खासगीपणा, गोपनीयता आणि सन्मानपूर्वक सेवा.'],
   ['See the fees in advance and receive an itemised bill.','शुल्क पहले से देखना और मदवार बिल पाना।','शुल्क आधी पाहणे आणि तपशीलवार बिल मिळवणे.'],
+];
+const STEPS = [
+  [['Pick a time','समय चुनें','वेळ निवडा'],['See the fee, choose a doctor and a free time.','शुल्क देखें, डॉक्टर और खाली समय चुनें।','शुल्क पाहा, डॉक्टर आणि उपलब्ध वेळ निवडा.']],
+  [['Get confirmation','पुष्टि पाएँ','खात्री मिळवा'],['The clinic confirms your appointment on WhatsApp.','क्लिनिक व्हाट्सऐप पर अपॉइंटमेंट पक्की करता है।','क्लिनिक व्हॉट्सॲपवर अपॉइंटमेंट निश्चित करते.']],
+  [['Wait less','कम इंतज़ार','कमी प्रतीक्षा'],['Take a token at the desk and follow the queue on your phone.','डेस्क से टोकन लें और फ़ोन पर कतार देखें।','डेस्कवर टोकन घ्या आणि फोनवर रांग पाहा.']],
+  [['Leave with everything in writing','सब कुछ लिखित में पाएँ','सर्व काही लेखी मिळवा'],['You get a prescription and an itemised bill.','आपको पर्चा और मदवार बिल मिलता है।','तुम्हाला प्रिस्क्रिप्शन आणि तपशीलवार बिल मिळते.']],
+];
+const QUESTIONS = [
+  [['Do I need an appointment?','क्या अपॉइंटमेंट ज़रूरी है?','अपॉइंटमेंट आवश्यक आहे का?'],['Booking keeps a time for you. You can also walk in during clinic hours and take a token.','बुकिंग से आपका समय तय रहता है। आप क्लिनिक के समय में सीधे आकर टोकन भी ले सकते हैं।','बुकिंग केल्यास तुमची वेळ राखून ठेवली जाते. क्लिनिकच्या वेळेत थेट येऊन टोकनही घेऊ शकता.']],
+  [['What should I bring?','मुझे क्या साथ लाना चाहिए?','सोबत काय आणावे?'],['Bring old reports and prescriptions, and the medicines you take now.','पुरानी रिपोर्ट, पर्चे और अभी चल रही दवाएँ साथ लाएँ।','जुने रिपोर्ट, प्रिस्क्रिप्शन आणि सध्या सुरू असलेली औषधे आणा.']],
+  [['Will I know the cost before treatment?','क्या इलाज से पहले खर्च पता चलेगा?','उपचारापूर्वी खर्च कळेल का?'],['Yes. The fees are on this page. Ask for a written estimate before any procedure.','हाँ। शुल्क इसी पेज पर हैं। किसी भी प्रक्रिया से पहले लिखित अनुमान माँगें।','हो. शुल्क याच पानावर आहेत. कोणत्याही प्रक्रियेपूर्वी लेखी अंदाजपत्रक मागा.']],
+  [['Can I cancel or change my time?','क्या मैं समय रद्द या बदल सकता/सकती हूँ?','वेळ रद्द किंवा बदलता येईल का?'],['Open your booking link to cancel. To change the time, message or call the clinic.','रद्द करने के लिए अपना बुकिंग लिंक खोलें। समय बदलने के लिए क्लिनिक को संदेश भेजें या कॉल करें।','रद्द करण्यासाठी तुमची बुकिंग लिंक उघडा. वेळ बदलण्यासाठी क्लिनिकला संदेश पाठवा किंवा कॉल करा.']],
 ];
 let LANG = 'mr';
 const LI = {en:0,hi:1,mr:2};

@@ -1,18 +1,16 @@
-# Nirog Desk
+# Clinic websites by Zelex
 
-A website and front-desk software for clinics, in Marathi, Hindi and English. One installation serves many clinics, and each has its own website, sign-ins and private records.
-
-"Nirog Desk" is a working name. Change it in `config.js`.
+A demo clinic website that Zelex can show to clinics, and the base for building each clinic's real one. Every site has fees in Marathi, Hindi and English, online booking and a simple admin panel. One installation serves many clinics, and each has its own website, sign-ins and private records.
 
 ## What's inside
 | Screen | Address | Who uses it |
 |---|---|---|
-| Sales website | `/clinic/` | Clinics thinking of buying. Enquiries go to **My clinics** |
+| Demo | `/clinic/` | Clinics you are showing it to. Opens a sample clinic's website |
 | Clinic website | `/clinic/?c=<clinic>` | Patients. Fees, doctors, timings, booking |
 | Booking page | `/clinic/?c=<clinic>#b=<id>` | One patient. Status, place in the queue, cancel |
 | Waiting-room screen | `/clinic/?c=<clinic>#display` | A TV at the clinic. Token numbers only, no names |
 | Clinic screens | `/clinic/#admin` | Staff. Queue, patients, prescriptions, bills, fees, reports |
-| My clinics | `/clinic/#platform` | You. Add clinics, plans, enquiries |
+| My clinics | `/clinic/#platform` | Zelex, once live. Add clinics and set what each has paid for |
 
 With no database connected, everything runs in **demo mode** with two sample clinics, and data stays in that browser.
 
@@ -22,8 +20,8 @@ With no database connected, everything runs in **demo mode** with two sample cli
 3. In **Authentication → Sign In / Providers**, keep **Allow new users to sign up** and **Confirm email** both **on**. Staff set their own passwords, and confirming the email is what proves they are the person the clinic added. Never turn "Confirm email" off.
 4. In **Authentication → URL Configuration**, set the Site URL to this page's address and add the same address with `#admin` to the redirect list.
 5. In **Authentication → SMTP**, connect an email service. Supabase's built-in email only allows a few messages an hour.
-6. Copy the **Project URL** and the **anon public** key into `config.js`, with `publicBaseUrl` and your `salesWhatsApp` number. Never use the `service_role` key.
-7. Make yourself the seller: add your user under **Authentication → Users**, then run the two lines at the end of `supabase.sql`.
+6. Copy the **Project URL** and the **anon public** key into `config.js`, with `publicBaseUrl` and `madeByLink`. Never use the `service_role` key.
+7. Make yourself the admin: add your user under **Authentication → Users**, then run the two lines at the end of `supabase.sql`.
 
 Before real patient data goes in, turn on daily backups (a paid Supabase plan) and agree with each clinic, in writing, who is responsible for the data.
 
@@ -38,12 +36,9 @@ Turning a clinic off hides its website. Its staff can still open their records.
 - Clinics can't change their own plan, expiry date or web address.
 - Bills are never deleted. A wrong bill is cancelled and stays on record.
 
-## Changing prices and plans on the sales website
-Edit `PLANS` in `js/sales.js`. An empty price shows "Ask for a quote".
-
 ## Good to know
 - WhatsApp messages open already written, and a person taps send. Sending them automatically needs Meta's WhatsApp Business service.
-- The Readiness page is a guide, not legal advice. Its note about the Clinical Establishments Bill was written on 26 December 2026. Update it in `js/admin.js` and `js/sales.js` when the start date is announced.
-- Have a Marathi and a Hindi speaker read the patient pages before you sell. The words are in `js/i18n.js` and `js/data.js`.
+- The Readiness page is a guide, not legal advice. Its note about the Clinical Establishments Bill was written on 26 December 2026. Update it in `js/admin.js` when the start date is announced.
+- Have a Marathi and a Hindi speaker read the patient pages before a clinic goes live. The words are in `js/i18n.js` and `js/data.js`.
 
 Fonts: Anek and Tiro Devanagari (Open Font License, in `fonts/`). Libraries: supabase-js and qrcode-generator (MIT).

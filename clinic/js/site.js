@@ -22,12 +22,23 @@ function openState(){ const h=clinicHours(P.doctors), n=toMin(nowTime()), w=h[do
 const waHello = () => ({en:`Hello, I would like to know more about ${L(P.clinic.name,'en')}.`,hi:`नमस्ते, मुझे ${L(P.clinic.name,'hi')} के बारे में जानकारी चाहिए।`,mr:`नमस्कार, मला ${L(P.clinic.name,'mr')} बद्दल माहिती हवी आहे.`})[LANG];
 const siteHead = (inner='') => { const c=P.clinic; return `<header class="shead"><button class="brandline" data-act="go" data-v="site">${logoMark(c)}<b>${esc(L(c.name))}</b></button>${inner}</header>`; };
 
+/* Shown until the clinic adds its own photo: a drawing of a clinic front, with its real name on the sign */
+const clinicFront = name => `<svg viewBox="0 0 600 400" role="img" aria-label="${esc(name)}"><path fill="#DCEBEF" d="M0 0h600v400H0z"/><circle cx="505" cy="70" r="34" fill="#FFC329"/><path fill="#C3D8DD" d="M0 150h95v190H0zM500 120h100v220H500z"/><path fill="#A9C4CB" d="M18 172h22v28H18zM56 172h22v28H56zM18 222h22v28H18zM56 222h22v28H56zM520 146h24v30h-24zM560 146h24v30h-24zM560 200h24v30h-24z"/>
+ <path fill="#fff" d="M80 84h440v256H80z"/><path fill="#E6ECEE" d="M470 84h50v256h-50z"/><path fill="var(--brand)" d="M66 70h468v74H66z"/><path fill="var(--brand-deep)" d="M66 144h468v9H66z"/><rect x="82" y="84" width="46" height="46" rx="9" fill="#fff"/><path fill="var(--brand)" d="M100 91h10v11h11v10h-11v11h-10v-11H89v-10h11z"/><foreignObject x="140" y="74" width="384" height="66"><div xmlns="http://www.w3.org/1999/xhtml" style="height:66px;display:flex;align-items:center;color:#fff;font:400 ${name.length>22?25:31}px/1.15 var(--serif)">${esc(name)}</div></foreignObject>
+ <path fill="var(--sun)" d="M100 172h210v26H100z"/><path fill="#fff" d="M126 172h26v26h-26zM178 172h26v26h-26zM230 172h26v26h-26zM282 172h26v26h-26z"/><path fill="#B7D6DD" d="M108 198h194v96H108z"/><path fill="#D3E7EB" d="M108 198h70l-60 96h-10z"/><path fill="none" stroke="var(--brand-deep)" stroke-width="6" d="M108 198h194v96H108zM205 198v96"/>
+ <path fill="var(--brand-deep)" d="M340 180h96v160h-96z"/><path fill="#B7D6DD" d="M350 190h34v150h-34zM392 190h34v150h-34z"/><path fill="#D3E7EB" d="M350 190h34l-34 70zM392 190h34l-34 70z"/><path stroke="#fff" stroke-width="4" stroke-linecap="round" d="M379 258v26M397 258v26"/><rect x="452" y="196" width="52" height="66" rx="4" fill="#fff" stroke="var(--brand)" stroke-width="4"/><path stroke="var(--brand)" stroke-width="4" d="M461 212h34M461 225h34M461 238h22"/>
+ <path fill="#AEBBC0" d="M0 340h600v60H0z"/><path fill="#C9D2D6" d="M0 340h600v12H0zM322 340h132l12 14H310z"/><path fill="#8C5A3C" d="M124 316h40l-6 30h-28z"/><path fill="#2E6B3E" d="M144 318c-34-8-34-40-26-50 14 6 22 18 26 34 2-24 12-40 26-46 8 22 0 52-26 62z"/><path fill="none" stroke="#3E4E57" stroke-width="7" stroke-linecap="round" d="M200 326h96M210 326v22M286 326v22"/></svg>`;
+/* Lets people move between the samples. Never shown on a real clinic's website. */
+const demoBar = () => LIVE ? '' : `<div class="demobar"><span>Sample website by ${esc(CONFIG.madeBy)}</span>${[['pune-clinic','Family clinic'],['smile-dental','Dental clinic']].map(([s,n])=>`<button data-act="open-site" data-v="${s}"${s===SLUG?' aria-current="page"':''}>${n}</button>`).join('')}<button data-act="go" data-v="admin">Clinic’s admin panel</button></div>`;
+ACT['open-site']=e=>{ B.date=null; go('c-'+e.dataset.v); };
+const madeBy = () => CONFIG.madeBy ? `${t('made_by')} ${CONFIG.madeByLink?`<a href="${esc(CONFIG.madeByLink)}" target="_blank" rel="noopener">${esc(CONFIG.madeBy)}</a>`:esc(CONFIG.madeBy)}` : '';
+
 function viewSite(){
   const c=P.clinic, o=openState(), h=clinicHours(P.doctors), cats=[...new Set(P.services.map(s=>s.category))];
   const canBook=c.booking_on&&P.doctors.length;
   const main=[...P.services].sort((a,b)=>a.sort-b.sort);
-  return `<div class="site">
-  ${siteHead(`<nav class="snav">${[['fees','services_fees'],['doctors','doctors'],['visit','visit_us'],['rights','rights']].map(([id,k])=>`<button data-act="scroll" data-v="${id}">${t(k)}</button>`).join('')}</nav>${langSwitch()}`)}
+  return `<div class="site">${demoBar()}
+  ${siteHead(`<nav class="snav">${[['about','about'],['fees','services_fees'],['doctors','doctors'],['visit','visit_us'],['rights','rights']].map(([id,k])=>`<button data-act="scroll" data-v="${id}">${t(k)}</button>`).join('')}</nav>${langSwitch()}`)}
   ${L(c.notice)?`<p class="notice">${ic('alert')}<span>${esc(L(c.notice))}</span></p>`:''}
   <section class="hero"><div class="wrap herogrid">
     <div class="herotext"><p class="openstate ${o.open?'on':''}"><i></i>${t(o.open?'open_now':'closed_now')}${o.text?`, ${esc(o.text)}`:''}</p>
@@ -35,21 +46,24 @@ function viewSite(){
       <div class="row">${canBook?`<button class="btn big light" data-act="go" data-v="book">${ic('cal')}${t('book')}</button>`:''}${c.whatsapp?`<a class="btn big line" data-hit="whatsapp" target="_blank" rel="noopener" href="${esc(waLink(c.whatsapp,waHello()))}">${ic('wa')}${t('whatsapp')}</a>`:''}</div></div>
     ${main.length?rateBoard(main,`<button data-act="scroll" data-v="fees">${t('see_all_fees')}${ic('right')}</button>`):''}
   </div></section>
-  <section class="band" id="fees"><div class="wrap">
+  ${L(c.about)?`<section class="band" id="about"><div class="wrap two about">${c.cover?`<img src="${esc(c.cover)}" alt="${esc(L(c.name))}">`:clinicFront(L(c.name))}<div><h2>${t('about')}</h2><p>${esc(L(c.about))}</p></div></div></section>`:''}
+  <section class="band tint" id="fees"><div class="wrap">
     <div class="sechead"><h2>${t('services_fees')}</h2>${c.rates_changed_at?`<p class="muted">${t('rates_updated')} ${fmtDate(istDate(c.rates_changed_at),LANG)}</p>`:''}</div>
     <div class="filters"><label class="searchbox">${ic('search')}<input id="svc-q" type="search" placeholder="${t('search_service')}" aria-label="${t('search_service')}" value="${esc(siteState.q)}"></label>
     ${cats.length>1?`<div class="chips">${['all',...cats].map(k=>`<button data-act="site-cat" data-v="${k}" aria-pressed="${siteState.cat===k}">${k==='all'?t('all'):esc(cat(k))}</button>`).join('')}</div>`:''}</div>
     <div id="feelist">${feeList()}</div>
     <p class="fineprint">${ic('bill')}<span>${t('itemised')}</span></p></div></section>
-  ${P.doctors.length?`<section class="band tint" id="doctors"><div class="wrap"><h2>${t('doctors')}</h2><div class="docs">${P.doctors.map(d=>`<article class="doc">${d.photo?`<img src="${esc(d.photo)}" alt="">`:`<span class="avatar" aria-hidden="true">${ic('steth')}</span>`}
+  ${P.doctors.length?`<section class="band" id="doctors"><div class="wrap"><h2>${t('doctors')}</h2><div class="docs">${P.doctors.map(d=>`<article class="doc">${d.photo?`<img src="${esc(d.photo)}" alt="">`:`<span class="avatar" aria-hidden="true">${ic('steth')}</span>`}
      <div><h3>${esc(L(d.name))}</h3><p>${esc(L(d.speciality))}</p><p class="muted">${esc(d.qualification||'')}${d.reg_no?`<br>${t('reg_no')} ${esc(d.reg_no)}`:''}</p>
      <p class="muted">${nextFree(d)}</p>${canBook?`<button class="btn" data-act="book-doc" data-v="${d.id}">${t('book')}</button>`:''}</div></article>`).join('')}</div></div></section>`:''}
+  ${canBook?`<section class="band tint"><div class="wrap"><h2>${t('how')}</h2><ol class="steps">${STEPS.map(([a,b])=>`<li><b>${a[LI[LANG]]}</b><span>${b[LI[LANG]]}</span></li>`).join('')}</ol></div></section>`:''}
   <section class="band" id="visit"><div class="wrap two"><div><h2>${t('timings')}</h2><table class="hours">${[1,2,3,4,5,6,0].map(d=>`<tr class="${d===dow(today())?'now':''}"><th scope="row">${DAYS[LANG][d]}</th><td>${h[d].length?h[d].map(([a,b])=>`<span>${fmtTime(toHM(a))} – ${fmtTime(toHM(b))}</span>`).join(' '):t('closed')}</td></tr>`).join('')}</table></div>
     <div><h2>${t('visit_us')}</h2><address>${esc(L(c.address))}</address><div class="contact">
       ${c.phone?`<a href="tel:${esc(c.phone.replace(/[^+\d]/g,''))}" data-hit="call">${ic('phone')}${esc(c.phone)}</a>`:''}${c.whatsapp?`<a data-hit="whatsapp" target="_blank" rel="noopener" href="${esc(waLink(c.whatsapp,waHello()))}">${ic('wa')}${t('whatsapp')}</a>`:''}
       ${L(c.address)?`<a target="_blank" rel="noopener" href="${esc(c.map_url||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(L(c.name,'en')+', '+L(c.address,'en')))}">${ic('pin')}${t('directions')}</a>`:''}${c.email?`<a href="mailto:${esc(c.email)}">${ic('bill')}${esc(c.email)}</a>`:''}</div></div></div></section>
+  <section class="band tint" id="faq"><div class="wrap two"><div><h2>${t('questions')}</h2><p class="notice">${ic('alert')}<span>${t('emergency')}</span></p></div><div class="faq">${QUESTIONS.filter((x,i)=>canBook||(i!==0&&i!==3)).map(([q,a])=>`<details><summary>${q[LI[LANG]]}${ic('down')}</summary><p>${a[LI[LANG]]}</p></details>`).join('')}</div></div></section>
   <section class="band deep" id="rights"><div class="wrap two"><h2>${t('rights')}</h2><ul class="rights">${RIGHTS.map(r=>`<li>${ic('check')}${r[LI[LANG]]}</li>`).join('')}</ul></div></section>
-  <footer class="sfoot"><div class="wrap"><p><b>${esc(L(c.name))}</b>${c.reg_no?`<br>${t('reg_no')} ${esc(c.reg_no)}`:''}</p><button class="textbtn" data-act="go" data-v="admin">${t('staff_login')}</button></div></footer>
+  <footer class="sfoot"><div class="wrap"><p><b>${esc(L(c.name))}</b>${c.reg_no?`<br>${t('reg_no')} ${esc(c.reg_no)}`:''}</p><p>${madeBy()} <button class="textbtn" data-act="go" data-v="admin">${t('staff_login')}</button></p></div></footer>
   <div class="mobar">${canBook?`<button class="btn primary" data-act="go" data-v="book">${ic('cal')}${t('book_short')}</button>`:''}${c.whatsapp?`<a class="btn" data-hit="whatsapp" target="_blank" rel="noopener" href="${esc(waLink(c.whatsapp,waHello()))}">${ic('wa')}${t('whatsapp')}</a>`:''}${c.phone?`<a class="btn" data-hit="call" href="tel:${esc(c.phone.replace(/[^+\d]/g,''))}">${ic('phone')}${t('call')}</a>`:''}</div></div>`;
 }
 function nextFree(d){ for(let i=0;i<=P.clinic.booking_days;i++){ const x=addDays(today(),i), s=daySlots(d,x).filter(m=>i||m>nowTime()); if(s.length) return `${ic('clock')}${i===0?t('today'):i===1?t('tomorrow'):DAYS[LANG][dow(x)]}, ${fmtTime(s[0])} – ${fmtTime(toHM(toMin(s.at(-1))+d.slot_minutes))}`; } return ''; }
