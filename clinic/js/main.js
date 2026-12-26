@@ -3,7 +3,7 @@ const ADMIN_PAGES = new Set(['today','appointments','patients','bills','fees','d
 function route(){
   let h = decodeURIComponent(location.hash.slice(1)); const q = new URLSearchParams(location.search).get('c');
   if(h.startsWith('c-')){ return {page:'site',slug:h.slice(2)}; }
-  if(h.startsWith('b=')) return {page:'booking',id:h.slice(2),slug:q||SLUG};
+  if(h.startsWith('b=')) return {page:'booking',id:h.slice(2),slug:q||SLUG||store.get('clinic.slug')};
   if(h==='book'||h==='display'||h==='site') return {page:h,slug:q||SLUG||store.get('clinic.slug')};
   if(h==='admin'||ADMIN_PAGES.has(h)) return {page:h};
   if(h.includes('access_token')||h.includes('type=recovery')) return {page:'admin'};
