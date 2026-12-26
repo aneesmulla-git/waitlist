@@ -52,3 +52,6 @@ The **Send link** and **Table ready** buttons open WhatsApp on the host's device
 - Separate queues by table size (2-tops versus 6-tops).
 - A super-admin screen for adding restaurants without SQL.
 - Reservations, a table map, and analytics across days.
+
+## Clinic websites
+A separate demo website for clinics lives in [`clinic/`](clinic/README.md).
