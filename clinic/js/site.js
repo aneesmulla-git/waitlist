@@ -22,15 +22,15 @@ const waHello = () => ({en:`Hello, I would like to know more about ${L(P.clinic.
 const siteHead = (inner='') => { const c=P.clinic; return `<header class="shead"><button class="brandline" data-act="go" data-v="site">${logoMark(c)}<b>${esc(L(c.name))}</b></button>${inner}</header>`; };
 
 /* Pictures made for these sites in Blender. The object follows the kind of clinic, the tint follows its colour. */
-const hue = h => { const [r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), m=Math.max(r,g,b), d=m-Math.min(r,g,b); return !d?150:(60*(m===r?(g-b)/d:m===g?2+(b-r)/d:4+(r-g)/d)+360)%360; };
-const tint = c => { const h=hue(c.color||'#1C4037'); return h>235||h<30?'p':'g'; };
+const hue = h => { const [r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), m=Math.max(r,g,b), d=m-Math.min(r,g,b); return !d?210:(60*(m===r?(g-b)/d:m===g?2+(b-r)/d:4+(r-g)/d)+360)%360; };
+const tint = c => { const h=hue(c.color||'#1D5C96'); return h>=250||h<30?'p':h>=70&&h<180?'g':'b'; };
 const heroArt = c => `img/${/dent|tooth|teeth|smile|ortho/i.test(L(c.name,'en'))?'tooth':'plus'}-${tint(c)}.webp`;
 const roomArt = c => `img/room-${tint(c)}.webp`;
-const tag = (n,k) => `<p class="tag">${n?String(n).padStart(2,'0')+' · ':''}${t(k)}</p>`;
-const heading = k => { const [a,b]=HEADS[k][LI[LANG]]; return `<h2>${a} <em>${b}</em></h2>`; };
-/* A clinic's name, with its last word in italics */
-const nameTitle = n => { const w=n.trim().split(/\s+/), l=w.length>1?w.pop():''; return `<h1${n.length>28?' class="long"':''}>${esc(w.join(' '))}${l?` <em>${esc(l)}</em>`:''}</h1>`; };
-const bookPill = () => P.clinic.booking_on&&P.doctors.length?`<button class="go" data-act="go" data-v="book">${t('book')}<i>${ic('upright')}</i></button>`:'';
+const tag = k => `<p class="tag">${t(k)}</p>`;
+const heading = k => { const [a,b]=HEADS[k][LI[LANG]]; return `<h2>${a} <span>${b}</span></h2>`; };
+/* A clinic's name, with its last word in the clinic's colour */
+const nameTitle = n => { const w=n.trim().split(/\s+/), l=w.length>1?w.pop():''; return `<h1${n.length>28?' class="long"':''}>${esc(w.join(' '))}${l?` <span>${esc(l)}</span>`:''}</h1>`; };
+const bookPill = () => P.clinic.booking_on&&P.doctors.length?`<button class="btn primary go" data-act="go" data-v="book">${t('book')}</button>`:'';
 /* Lets people move between the samples. Never shown on a real clinic's website. */
 const demoBar = () => LIVE ? '' : `<div class="demobar"><span>Sample website by ${esc(CONFIG.madeBy)}</span>${[['pune-clinic','Family clinic'],['smile-dental','Dental clinic']].map(([s,n])=>`<button data-act="open-site" data-v="${s}"${s===SLUG?' aria-current="page"':''}>${n}</button>`).join('')}<button data-act="go" data-v="admin">Clinic’s admin panel</button></div>`;
 ACT['open-site']=e=>{ B.date=null; go('c-'+e.dataset.v); };
@@ -38,47 +38,48 @@ const madeBy = () => CONFIG.madeBy ? `${t('made_by')} ${CONFIG.madeByLink?`<a hr
 
 function viewSite(){
   const c=P.clinic, o=openState(), h=clinicHours(P.doctors), cats=[...new Set(P.services.map(s=>s.category))];
-  const canBook=c.booking_on&&P.doctors.length, main=[...P.services].sort((a,b)=>a.sort-b.sort), name=L(c.name), first=name.trim().split(/\s+/)[0];
+  const canBook=c.booking_on&&P.doctors.length, main=[...P.services].sort((a,b)=>a.sort-b.sort), name=L(c.name);
   const wa=c.whatsapp?esc(waLink(c.whatsapp,waHello())):'', tel=c.phone?esc(c.phone.replace(/[^+\d]/g,'')):'';
   const map=L(c.address)?esc(c.map_url||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(L(c.name,'en')+', '+L(c.address,'en'))):'';
   const nav=[L(c.about)&&['about','about'],main.length&&['fees','services_fees'],P.doctors.length&&['doctors','doctors'],['visit','visit_us'],['rights','rights']].filter(Boolean).map(([id,k])=>`<button data-act="scroll" data-v="${id}">${t(k)}</button>`).join('');
-  let n=0;
+  const free=P.doctors.map(d=>nextFree(d)).find(Boolean), hrs=h[dow(today())];
   return `<div class="site">${demoBar()}
   ${siteHead(`<nav class="snav">${nav}</nav>${langSwitch()}${bookPill()}`)}
   ${L(c.notice)?`<p class="notice">${ic('alert')}<span>${esc(L(c.notice))}</span></p>`:''}
   <section class="hero"><div class="heroart"><img src="${heroArt(c)}" alt="" fetchpriority="high"></div><div class="wrap herotext">
-    <p class="tag openstate ${o.open?'on':''}">${t(o.open?'open_now':'closed_now')}${o.text?`, ${esc(o.text)}`:''}</p>
+    <p class="tag openstate ${o.open?'on':''}"><i></i>${t(o.open?'open_now':'closed_now')}${o.text?`, ${esc(o.text)}`:''}</p>
     ${nameTitle(name)}
-    <div class="heroend"><p class="lead">${esc(L(c.tagline))}</p>${main.length?`<button class="round" data-act="scroll" data-v="fees">${t('see_fees')}${ic('down')}</button>`:''}</div></div></section>
-  ${L(c.about)?`<section class="band" id="about"><div class="wrap two about"><img src="${esc(c.cover||roomArt(c))}" alt="${c.cover?esc(name):''}" loading="lazy"><div>${tag(++n,'about')}${heading('about')}<p>${esc(L(c.about))}</p></div></div></section>`:''}
-  ${main.length?`<section class="band dark"><div class="wrap two"><div>${tag(0,'rate_card')}${heading('board')}</div>${rateBoard(main,`<button data-act="scroll" data-v="fees">${t('see_all_fees')}${ic('right')}</button>`)}</div></section>
+    <p class="lead">${esc(L(c.tagline))}</p><div class="row">${canBook?`<button class="btn big primary" data-act="go" data-v="book">${ic('cal')}${t('book')}</button>`:''}${main.length?`<button class="btn big light" data-act="scroll" data-v="fees">${t('see_fees')}</button>`:''}</div></div></section>
+  <dl class="wrap facts"><div><dt>${t('today')}</dt><dd>${hrs.length?hrs.map(([a,b])=>`${fmtTime(toHM(a))} – ${fmtTime(toHM(b))}`).join('<br>'):t('closed')}</dd></div>${canBook&&free?`<div><dt>${t('next_free')}</dt><dd>${free}</dd></div>`:''}${main.length?`<div><dt>${esc(L(main[0].name))}</dt><dd>${inr(main[0].price)}</dd></div>`:''}</dl>
+  ${L(c.about)?`<section class="band" id="about"><div class="wrap two about"><img src="${esc(c.cover||roomArt(c))}" alt="${c.cover?esc(name):''}" loading="lazy"><div>${tag('about')}${heading('about')}<p>${esc(L(c.about))}</p></div></div></section>`:''}
+  ${main.length?`<section class="band panelband"><div class="wrap two"><div>${tag('rate_card')}${heading('board')}</div>${rateBoard(main,`<button data-act="scroll" data-v="fees">${t('see_all_fees')}${ic('right')}</button>`)}</div></section>
   <section class="band" id="fees"><div class="wrap">
-    ${tag(++n,'services_fees')}<div class="feehead">${heading('fees')}${c.rates_changed_at?`<p class="muted">${t('rates_updated')} ${fmtDate(istDate(c.rates_changed_at),LANG)}</p>`:''}</div>
+    ${tag('services_fees')}<div class="feehead">${heading('fees')}${c.rates_changed_at?`<p class="muted">${t('rates_updated')} ${fmtDate(istDate(c.rates_changed_at),LANG)}</p>`:''}</div>
     <div class="filters"><label class="searchbox">${ic('search')}<input id="svc-q" type="search" placeholder="${t('search_service')}" aria-label="${t('search_service')}" value="${esc(siteState.q)}"></label>
     ${cats.length>1?`<div class="chips">${['all',...cats].map(k=>`<button data-act="site-cat" data-v="${k}" aria-pressed="${siteState.cat===k}">${k==='all'?t('all'):esc(cat(k))}</button>`).join('')}</div>`:''}</div>
-    <div class="feegrid"><div class="dial" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="49.8"/><circle cx="50" cy="50" r="36"/><g><path d="M50 0v27M50 73v27M0 50h27M73 50h27M14.6 14.600l19 19M66.400 66.400l19 19M85.400 14.600l-19 19M33.600 66.400l-19 19"/></g></svg><div><b>${inr(main[0].price)}</b><span>${esc(L(main[0].name))}</span></div></div>
+    <div class="feegrid"><div class="dial" aria-hidden="true">${ic('rupee')}<div><span>${esc(L(main[0].name))}</span><b>${inr(main[0].price)}</b></div></div>
     <div><div id="feelist">${feeList()}</div><p class="fineprint">${ic('bill')}<span>${t('itemised')}</span></p></div></div></div></section>`:''}
-  ${P.doctors.length?`<section class="docs" id="doctors"><div class="docshead">${tag(++n,'doctors')}${heading('doctors')}</div>${P.doctors.map(d=>{ const free=nextFree(d), deg=(d.qualification||'').split(/[,(]/)[0].trim(); return `<article class="doc"><div class="face0">${d.photo?`<img src="${esc(d.photo)}" alt="">`:ic('steth')}${deg&&deg.length<9?`<span class="badge">${esc(deg)}</span>`:''}</div>
+  ${P.doctors.length?`<section class="band tint" id="doctors"><div class="wrap">${tag('doctors')}${heading('doctors')}<div class="docs">${P.doctors.map(d=>{ const free=nextFree(d); return `<article class="doc"><div class="face0">${d.photo?`<img src="${esc(d.photo)}" alt="">`:ic('steth')}</div>
      <div class="docinfo"><h3>${esc(L(d.name))}</h3><p class="sp">${esc(L(d.speciality))}</p>
      <dl>${d.qualification?`<div><dt>${t('qualification')}</dt><dd>${esc(d.qualification)}</dd></div>`:''}${d.reg_no?`<div><dt>${t('reg_no')}</dt><dd>${esc(d.reg_no)}</dd></div>`:''}${free?`<div><dt>${t('next_free')}</dt><dd>${free}</dd></div>`:''}</dl>
-     ${canBook?`<button class="btn big sun" data-act="book-doc" data-v="${d.id}">${t('book')}</button>`:''}</div></article>`; }).join('')}</section>`:''}
-  ${canBook?`<section class="band tint"><div class="wrap two"><div class="stick">${tag(++n,'how')}${heading('how')}</div><ol class="steps">${STEPS.map(([a,b],i)=>`<li><small>0${i+1} / 0${STEPS.length}</small><i>${ic(['cal','wa','clock','bill'][i])}</i><b>${a[LI[LANG]]}</b><span>${b[LI[LANG]]}</span></li>`).join('')}</ol></div></section>`:''}
-  <section class="band" id="visit"><div class="wrap">${tag(++n,'visit_us')}${heading('visit')}<div class="two"><div><address>${esc(L(c.address))}</address><div class="contact">
+     ${canBook?`<button class="btn primary" data-act="book-doc" data-v="${d.id}">${t('book')}</button>`:''}</div></article>`; }).join('')}</div></div></section>`:''}
+  ${canBook?`<section class="band"><div class="wrap">${tag('how')}${heading('how')}<ol class="steps">${STEPS.map(([a,b],i)=>`<li><i>${ic(['cal','wa','clock','bill'][i])}</i><b>${a[LI[LANG]]}</b><span>${b[LI[LANG]]}</span></li>`).join('')}</ol></div></section>`:''}
+  <section class="band" id="visit"${canBook?' style="padding-top:0"':''}><div class="wrap">${tag('visit_us')}${heading('visit')}<div class="two"><div><address>${esc(L(c.address))}</address><div class="contact">
       ${tel?`<a href="tel:${tel}" data-hit="call">${ic('phone')}${esc(c.phone)}</a>`:''}${wa?`<a data-hit="whatsapp" target="_blank" rel="noopener" href="${wa}">${ic('wa')}${t('whatsapp')}</a>`:''}
       ${map?`<a target="_blank" rel="noopener" href="${map}">${ic('pin')}${t('directions')}</a>`:''}${c.email?`<a href="mailto:${esc(c.email)}">${ic('bill')}${esc(c.email)}</a>`:''}</div></div>
-    <table class="hours" aria-label="${t('timings')}">${[1,2,3,4,5,6,0].map(d=>`<tr class="${d===dow(today())?'now':''}"><th scope="row">${DAYS[LANG][d]}</th><td>${h[d].length?h[d].map(([a,b])=>`<span>${fmtTime(toHM(a))} – ${fmtTime(toHM(b))}</span>`).join(' '):t('closed')}</td></tr>`).join('')}</table></div></div></section>
-  <section class="band tint" id="faq"><div class="wrap two"><div>${tag(++n,'questions')}${heading('questions')}<p class="notice">${ic('alert')}<span>${t('emergency')}</span></p></div><div class="faq">${QUESTIONS.filter((x,i)=>canBook||(i!==0&&i!==3)).map(([q,a])=>`<details><summary>${q[LI[LANG]]}${ic('plus')}</summary><p>${a[LI[LANG]]}</p></details>`).join('')}</div></div></section>
-  <section class="band deep" id="rights"><div class="wrap two"><div>${tag(++n,'rights')}${heading('rights')}</div><ul class="rights">${RIGHTS.map(r=>`<li>${ic('check')}${r[LI[LANG]]}</li>`).join('')}</ul></div></section>
-  <footer class="sfoot"><div class="wrap"><div class="footcols"><div><p class="tag">${t('explore')}</p>${nav}</div>
-    <div><p class="tag">${t('contact')}</p>${tel?`<a href="tel:${tel}" data-hit="call">${esc(c.phone)}</a>`:''}${wa?`<a data-hit="whatsapp" target="_blank" rel="noopener" href="${wa}">${t('whatsapp')}</a>`:''}${map?`<a target="_blank" rel="noopener" href="${map}">${t('directions')}</a>`:''}</div>
-    <div><p class="tag">${t('staff')}</p><button data-act="go" data-v="admin">${t('staff_login')}</button></div></div>
-    <p class="wordmark" style="--n:${Math.max(first.length,4)}" aria-hidden="true">${esc(first)}</p>
-    <div class="footend"><p>${esc(name)}${c.reg_no?`, ${t('reg_no')} ${esc(c.reg_no)}`:''}</p>${madeBy()?`<p class="credit">${madeBy()}</p>`:''}</div></div></footer>
+    <div class="hourcard"><table class="hours" aria-label="${t('timings')}">${[1,2,3,4,5,6,0].map(d=>`<tr class="${d===dow(today())?'now':''}"><th scope="row">${DAYS[LANG][d]}</th><td>${h[d].length?h[d].map(([a,b])=>`<span>${fmtTime(toHM(a))} – ${fmtTime(toHM(b))}</span>`).join(' '):t('closed')}</td></tr>`).join('')}</table></div></div></div></section>
+  <section class="band tint" id="faq"><div class="wrap two"><div>${tag('questions')}${heading('questions')}<p class="notice">${ic('alert')}<span>${t('emergency')}</span></p></div><div class="faq">${QUESTIONS.filter((x,i)=>canBook||(i!==0&&i!==3)).map(([q,a])=>`<details><summary>${q[LI[LANG]]}${ic('plus')}</summary><p>${a[LI[LANG]]}</p></details>`).join('')}</div></div></section>
+  <section class="band" id="rights"><div class="wrap two"><div>${tag('rights')}${heading('rights')}</div><ul class="rights">${RIGHTS.map(r=>`<li>${ic('check')}${r[LI[LANG]]}</li>`).join('')}</ul></div></section>
+  ${canBook?`<section class="panelband callout"><div class="wrap"><h2 class="big">${HEADS.book[LI[LANG]].join(' ')}</h2><button class="btn big primary" data-act="go" data-v="book">${ic('cal')}${t('book')}</button></div></section>`:''}
+  <footer class="sfoot"><div class="wrap"><div class="footcols"><div><span class="brandline">${logoMark(c)}<b>${esc(name)}</b></span><p>${esc(L(c.address))}${c.reg_no?`<br>${t('reg_no')} ${esc(c.reg_no)}`:''}</p></div><div><p>${t('explore')}</p>${nav}</div>
+    <div><p>${t('contact')}</p>${tel?`<a href="tel:${tel}" data-hit="call">${esc(c.phone)}</a>`:''}${wa?`<a data-hit="whatsapp" target="_blank" rel="noopener" href="${wa}">${t('whatsapp')}</a>`:''}${map?`<a target="_blank" rel="noopener" href="${map}">${t('directions')}</a>`:''}</div>
+    <div><p>${t('staff')}</p><button data-act="go" data-v="admin">${t('staff_login')}</button></div></div>
+    <div class="footend"><p>© ${today().slice(0,4)} ${esc(name)}</p><p>${madeBy()}</p></div></div></footer>
   ${wa?`<a class="wafab" data-hit="whatsapp" target="_blank" rel="noopener" aria-label="${t('whatsapp')}" href="${wa}">${ic('wa')}</a>`:''}
   <div class="mobar">${canBook?`<button class="btn primary" data-act="go" data-v="book">${ic('cal')}${t('book_short')}</button>`:''}${wa?`<a class="btn" data-hit="whatsapp" target="_blank" rel="noopener" href="${wa}">${ic('wa')}${t('whatsapp')}</a>`:''}${tel?`<a class="btn" data-hit="call" href="tel:${tel}">${ic('phone')}${t('call')}</a>`:''}</div></div>`;
 }
-/* The dial shows whichever fee is being pointed at; the opening picture leans a little with the pointer */
-document.addEventListener('pointerover',e=>{ const li=e.target.closest?.('#feelist li'), d=$('.dial'); if(!li||!d) return; $('b',d).textContent=$('b',li).textContent; $('span',d).textContent=$('span',li).textContent; d.style.setProperty('--rot',$$('#feelist li').indexOf(li)*15+'deg'); });
+/* The card beside the list shows whichever fee is being pointed at; the opening picture leans a little with the pointer */
+document.addEventListener('pointerover',e=>{ const li=e.target.closest?.('#feelist li'), d=$('.dial'); if(!li||!d) return; $('b',d).textContent=$('b',li).textContent; $('span',d).textContent=$('span',li).textContent; });
 document.addEventListener('pointermove',e=>{ const a=$('.heroart'); if(!a||e.pointerType!=='mouse'||scrollY>innerHeight||matchMedia('(prefers-reduced-motion: reduce)').matches) return; a.style.setProperty('--px',(.5-e.clientX/innerWidth)*22); a.style.setProperty('--py',(.5-e.clientY/innerHeight)*14); },{passive:true});
 function nextFree(d){ for(let i=0;i<=P.clinic.booking_days;i++){ const x=addDays(today(),i), s=daySlots(d,x).filter(m=>i||m>nowTime()); if(s.length) return `${ic('clock')}${i===0?t('today'):i===1?t('tomorrow'):DAYS[LANG][dow(x)]}, ${fmtTime(s[0])} – ${fmtTime(toHM(toMin(s.at(-1))+d.slot_minutes))}`; } return ''; }
 function feeList(){

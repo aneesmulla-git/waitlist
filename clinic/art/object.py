@@ -1,5 +1,5 @@
 # Draws the opening pictures with Blender (pip install bpy scikit-image). Kind is "tooth" or "plus":
-#   python object.py tooth out.png 1920 1080 72 "#9DB8A6" "#A9D3BF"     (size, quality, backdrop tint, glass tint)
+#   python object.py plus out.png 1760 990 48 "#B4D3F6" "#9CC3EE" "#A0C8F5"     (size, quality, wall, stand, glass tint)
 import bpy,sys,math,numpy as np
 from mathutils import Vector
 from skimage.measure import marching_cubes
@@ -28,9 +28,6 @@ def tooth(X,Y,Z):
     for x,y in [(-.55,-.45),(.55,-.45),(-.52,.48),(.56,.46)]:
         r=smin(cone(X,Y,Z,(x,y,.35),(x*1.32,y*1.25,-.75),.5,.33),cone(X,Y,Z,(x*1.32,y*1.25,-.75),(x*1.12,y*1.15,-1.75),.33,.1),.12); d=smin(d,r,.2)
     return d
-def heart(X,Y,Z):
-    x=np.abs(X); d=smin(cone(x,Y,Z,(.56,0,.55),(.03,0,-.98),.66,.17),cone(x,Y,Z,(.56,0,.55),(.3,0,.05),.66,.6),.12)
-    return smin(d,cone(-X,Y,Z,(.56,0,.55),(.03,0,-.98),.66,.17),.16)
 def plus(X,Y,Z):
     def bx(hx,hz): 
         q=[np.abs(X)-hx,np.abs(Y)-.2,np.abs(Z)-hz]; return np.sqrt(sum(np.maximum(a,0)**2 for a in q))+np.minimum(np.maximum(np.maximum(q[0],q[1]),q[2]),0)-.27
@@ -58,40 +55,38 @@ def ball(p,r,m=chrome):
 def area(loc,to,size,e,col=(1,1,1)):
     L=bpy.data.lights.new('a','AREA'); L.size=size; L.energy=e; L.color=col; o=bpy.data.objects.new('a',L); C.objects.link(o); o.location=loc; o.rotation_euler=(Vector(to)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); return o
 # curved studio backdrop
-ivory=mat('wall',Base_Color=srgb('#F1EBDD'),Roughness=.75); sage=mat('sage',Base_Color=srgb(sys.argv[6]),Roughness=.7)
-v=[];f=[];prof=[(-14,-2.0)]+[(2.6+3*math.sin(a),1-3*math.cos(a)) for a in np.linspace(0,math.pi/2,24)]+[(5.6,14)]
-for i,x in enumerate((-16,16)):
-    v+= [(x,y,z) for y,z in prof]
-n=len(prof); f=[(i,i+1,n+i+1,n+i) for i in range(n-1)]
-m=bpy.data.meshes.new('w'); m.from_pydata(v,[],f); o=bpy.data.objects.new('w',m); C.objects.link(o); m.materials.append(ivory)
+wall=mat('wall',Base_Color=srgb(sys.argv[6]),Roughness=.8); soft=mat('soft',Base_Color=srgb(sys.argv[7]),Roughness=.45); white=mat('white',Base_Color=srgb('#FBFAF8'),Roughness=.3,Coat_Weight=.4); warm=mat('warm',Base_Color=srgb('#FF9A72'),Roughness=.32,Coat_Weight=.4)
+v=[];prof=[(-14,-2.0)]+[(3.4+3*math.sin(a),1-3*math.cos(a)) for a in np.linspace(0,math.pi/2,24)]+[(6.4,16)]
+for x in (-18,18): v+=[(x,y,z) for y,z in prof]
+n=len(prof); m=bpy.data.meshes.new('w'); m.from_pydata(v,[],[(i,i+1,n+i+1,n+i) for i in range(n-1)]); o=bpy.data.objects.new('w',m); C.objects.link(o); m.materials.append(wall)
 for p in m.polygons: p.use_smooth=True
-CX=1.55
-bpy.ops.mesh.primitive_torus_add(major_radius=6.4,minor_radius=1.5,major_segments=160,minor_segments=60,location=(CX+4.3,4.6,3.9),rotation=(math.pi/2,0,0)); t=bpy.context.object; t.data.materials.append(sage)
-for p in t.data.polygons: p.use_smooth=True
+CX=1.75
+def cyl(c,r,h,m,rot=(0,0,0),b=.06):
+    bpy.ops.mesh.primitive_cylinder_add(radius=r,depth=h,location=c,rotation=rot,vertices=160); o=bpy.context.object; o.data.materials.append(m)
+    q=o.modifiers.new('b','BEVEL'); q.width=b; q.segments=6; q.limit_method='ANGLE'
+    for f in o.data.polygons: f.use_smooth=True
+    o.data.set_sharp_from_angle(angle=.6); return o
+cyl((CX,0,-1.86),1.75,.28,soft); cyl((CX,0,-1.62),1.28,.22,white)
+cyl((CX+.5,3.6,.55),2.15,.3,soft,(math.pi/2,0,0),.1)
+def capsule(c,l,r,rot,a,b):
+    from mathutils import Euler
+    e=Euler(rot).to_matrix()
+    for sgn,mm in ((1,a),(-1,b)):
+        k=curve([Vector(c)+e@Vector((0,0,sgn*t)) for t in (0,l*.33,l*.66,l)],r,mm); k.data.splines[0].type='POLY'; ball(Vector(c)+e@Vector((0,0,sgn*l)),r,mm)
 if kind=='tooth':
-    o=mesh(tooth,'t',(-1.7,-1.6,-2.1),(1.7,1.6,2.1)); o.data.materials.append(pearl(-.9,.35,sys.argv[7])); o.rotation_euler=(math.radians(9),math.radians(5),math.radians(24)); o.location=(CX,0,.25); o.scale=(.95,)*3
+    o=mesh(tooth,'t',(-1.7,-1.6,-2.1),(1.7,1.6,2.1)); o.data.materials.append(pearl(-.7,.5,sys.argv[8])); o.rotation_euler=(math.radians(9),math.radians(-6),math.radians(-22)); o.location=(CX,0,.42); o.scale=(.84,)*3
+    for c,r,mm in (((CX-1.75,-.3,1.25),.2,white),((CX+1.72,-.2,.1),.27,warm),((CX+1.45,.4,1.6),.13,white),((CX-1.45,-.5,-.15),.12,warm),((CX-2.05,.3,.45),.09,soft)): ball(c,r,mm)
 else:
-    o=mesh(plus,'h',(-1.6,-.8,-1.6),(1.6,.8,1.6)); o.data.materials.append(pearl(-1.05,.3,sys.argv[7])); o.rotation_euler=(math.radians(6),math.radians(12),math.radians(32)); o.location=(CX,0,.3); o.scale=(1.22,)*3
-glow=mat('ring',Base_Color=srgb('#F3E7C6'),Metallic=1,Roughness=.12,Emission_Color=srgb('#FFF0C8'),Emission_Strength=.25)
-R=2.12
-def orb(a,r=R,tilt=.85): return (CX+r*math.cos(a),r*.8*math.sin(a),.2+r*tilt*math.cos(a+.5)*.62)
-ring=[orb(a) for a in np.linspace(0,2*math.pi,64,endpoint=False)]
-if kind=='tooth':
-    curve(ring,.016,glow,True)
-    for a,r in ((-.35,.17),(3.5,.13),(2.55,.1)): ball(orb(a),r)
-else:
-    tube=mat('tube',Base_Color=srgb('#1C4037'),Roughness=.28,Coat_Weight=.5)
-    pts=[]
-    for a in np.linspace(math.radians(-62),math.radians(208),40): pts.append((CX+2.0*math.cos(a),-1.15*math.sin(a+math.radians(180))*1.0,.25+.85*math.sin(a-.5)*-1*.9))
-    curve(ring,.016,glow,True)
-    for a,r in ((-.35,.17),(3.5,.13),(2.55,.1)): ball(orb(a),r)
-dk=mat('dk',Base_Color=srgb('#1C2B26'),Roughness=.9)
+    o=mesh(plus,'h',(-1.6,-.8,-1.6),(1.6,.8,1.6)); o.data.materials.append(pearl(-1.0,.35,sys.argv[8])); o.rotation_euler=(math.radians(5),math.radians(-9),math.radians(-28)); o.location=(CX,0,.36); o.scale=(1.05,)*3
+    capsule((CX-1.72,-.3,1.05),.2,.15,(.3,.75,0),white,warm); capsule((CX+1.72,-.4,-.35),.23,.17,(.2,-.6,.2),warm,white)
+    for c,r,mm in (((CX+1.6,.3,1.45),.15,white),((CX-1.6,-.3,-.55),.11,soft)): ball(c,r,mm)
+dk=mat('dk',Base_Color=srgb('#40506E'),Roughness=.9)
 for loc,sz in (((-7,-7,.5),2.2),((8.5,-6,3),1.8)):
     bpy.ops.mesh.primitive_plane_add(size=sz*2,location=loc); q=bpy.context.object; q.rotation_euler=(Vector((CX,0,0))-Vector(loc)).to_track_quat('Z','Y').to_euler(); q.data.materials.append(dk); q.visible_camera=False; q.visible_shadow=False
-sc.world=bpy.data.worlds.new('w'); sc.world.use_nodes=True; sc.world.node_tree.nodes['Background'].inputs[0].default_value=srgb('#EFEBDF'); sc.world.node_tree.nodes['Background'].inputs[1].default_value=.3
-area((-5,-5,6),(CX,0,0),2.6,1150,(1,.93,.82)); area((6,-3,2),(CX,0,0),3,150,(.86,1,.94)); area((CX+1,3.6,2.4),(CX,0,-.3),2.4,190,(1,.97,.88)); area((0,-9,1),(CX,0,0),5,90)
+sc.world=bpy.data.worlds.new('w'); sc.world.use_nodes=True; sc.world.node_tree.nodes['Background'].inputs[0].default_value=srgb('#EEF2F8'); sc.world.node_tree.nodes['Background'].inputs[1].default_value=.3
+area((-5,-5,6),(CX,0,0),2.6,1150,(1,.96,.9)); area((6,-3,2),(CX,0,0),3,150,(.9,.95,1)); area((CX+1,3.6,2.4),(CX,0,-.3),2.4,190,(1,.97,.88)); area((0,-9,1),(CX,0,0),5,90)
 cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cam); C.objects.link(co); co.location=(0,-11,.75); co.rotation_euler=(Vector((0,0,.12))-co.location).to_track_quat('-Z','Y').to_euler(); cam.lens=50; sc.camera=co
-cam.dof.use_dof=True; cam.dof.focus_distance=10.4; cam.dof.aperture_fstop=1.4
+cam.dof.use_dof=True; cam.dof.focus_distance=10.4; cam.dof.aperture_fstop=2
 sc.render.engine='CYCLES'; cy=sc.cycles; cy.device='CPU'; cy.samples=S; cy.use_denoising=True; cy.max_bounces=10; cy.transmission_bounces=8; cy.sample_clamp_indirect=6
 sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=.72
 sc.render.resolution_x=W; sc.render.resolution_y=H; sc.render.resolution_percentage=100; sc.render.image_settings.file_format='PNG'; sc.render.filepath=out

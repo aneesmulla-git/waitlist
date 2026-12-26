@@ -18,9 +18,9 @@ async function render(){
     if(r.page==='admin'||ADMIN_PAGES.has(r.page)){
       document.documentElement.lang='en'; document.title='Clinic admin panel';
       if(!me){ await loadAdmin(); if(n!==drawing) return; }
-      if(recovering){ setBrand('#1C4037'); app.innerHTML=viewLogin('new'); return; }
-      if(!me){ setBrand('#1C4037'); app.innerHTML=viewLogin(); return; }
-      if(!me.clinic_id){ setBrand('#1C4037'); app.innerHTML=me.is_admin?`<div class="adm solo"><div class="main"><main id="view">${VIEWS.platform()}<p><button class="textbtn" data-act="logout">Sign out</button></p></main></div></div>`:`<main class="login"><section><h1>No clinic is linked yet</h1><p>Your sign-in works, but ${esc(me.email||'this email')} hasn’t been added to a clinic. Ask the clinic’s owner to add it.</p><button class="btn" data-act="logout">Sign out</button></section></main>`; return; }
+      if(recovering){ setBrand('#1D5C96'); app.innerHTML=viewLogin('new'); return; }
+      if(!me){ setBrand('#1D5C96'); app.innerHTML=viewLogin(); return; }
+      if(!me.clinic_id){ setBrand('#1D5C96'); app.innerHTML=me.is_admin?`<div class="adm solo"><div class="main"><main id="view">${VIEWS.platform()}<p><button class="textbtn" data-act="logout">Sign out</button></p></main></div></div>`:`<main class="login"><section><h1>No clinic is linked yet</h1><p>Your sign-in works, but ${esc(me.email||'this email')} hasn’t been added to a clinic. Ask the clinic’s owner to add it.</p><button class="btn" data-act="logout">Sign out</button></section></main>`; return; }
       setBrand(clinic().color); if(r.page==='admin') return go('today');
       if(!me.is_admin&&r.page==='platform') return go('today');
       draw(); return scrollTo(0,0);

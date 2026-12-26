@@ -106,7 +106,7 @@ const RIGHTS = [
   ['Privacy, confidentiality and respectful care.','निजता, गोपनीयता और सम्मानपूर्ण देखभाल।','खासगीपणा, गोपनीयता आणि सन्मानपूर्वक सेवा.'],
   ['See the fees in advance and receive an itemised bill.','शुल्क पहले से देखना और मदवार बिल पाना।','शुल्क आधी पाहणे आणि तपशीलवार बिल मिळवणे.'],
 ];
-/* Two-part headings: the second part is set in the italic letter */
+/* Two-part headings: the second part takes the clinic's colour */
 const HEADS = {
   about:[['Get to know','the clinic.'],['क्लिनिक को','जानिए।'],['क्लिनिकची','ओळख.']],
   board:[['Fees in the','language you read.'],['शुल्क,','आपकी अपनी भाषा में।'],['शुल्क,','तुमच्या भाषेत.']],
@@ -115,6 +115,7 @@ const HEADS = {
   how:[['Your visit,','step by step.'],['आपकी विज़िट,','कदम दर कदम।'],['तुमची भेट,','टप्प्याटप्प्याने.']],
   visit:[['Come and','see us.'],['हमसे','मिलने आएँ।'],['आम्हाला','भेटायला या.']],
   questions:[['Questions','people ask.'],['अक्सर पूछे','जाने वाले सवाल।'],['नेहमी विचारले','जाणारे प्रश्न.']],
+  book:[['Come at a time','that suits you.'],['अपनी सुविधा के','समय पर आएँ।'],['तुमच्या सोयीच्या','वेळी या.']],
   rights:[['Your rights','as a patient.'],['मरीज़ के रूप में','आपके अधिकार।'],['रुग्ण म्हणून','तुमचे हक्क.']],
 };
 const STEPS = [

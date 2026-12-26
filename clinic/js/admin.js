@@ -289,7 +289,7 @@ ACT.check=async e=>{ const k=e.dataset.v; try{ await setCheck(k,{done:!clinic().
 ACT['check-na']=async e=>{ const k=e.dataset.v, v=clinic().compliance?.[k]||{}; try{ await setCheck(k,{...v,na:!v.na}); draw(); }catch(x){ oops(x); } };
 
 /* ---------- Settings ---------- */
-const COLORS=['#1C4037','#0B5563','#1D4E9E','#4A2A4E','#9C2F45','#2E6B3E','#B4531A','#3C3F8F','#0E1F2B'];
+const COLORS=['#1D5C96','#5B3F8C','#1C4037','#0B5563','#9C2F45','#2E6B3E','#B4531A','#3C3F8F','#0E1F2B'];
 VIEWS.settings=()=>{ const c=clinic(); return `${head('Clinic settings','',`<button class="btn" data-act="open-site" data-v="${c.slug}">${ic('globe')}View website</button>`)}
   <section class="panel share">${qrSvg(siteLink(c.slug))}<div><h2>Your website address</h2><p><code>${esc(siteLink(c.slug))}</code></p><p class="muted">Put this QR code at reception, on your prescription pad and on Google Maps.</p><button class="btn small" data-act="copy" data-v="${esc(siteLink(c.slug))}">${ic('link')}Copy link</button></div></section>
   <form data-form="settings" class="panel">${tri('Clinic name','name',c.name,'maxlength="80"')}${tri('One line about the clinic','tagline',c.tagline,'maxlength="160"')}${tri('About the clinic','about',c.about,'maxlength="600"',1)}${tri('Address','address',c.address,'maxlength="250"')}${tri('Notice on the website, such as a holiday (optional)','notice',c.notice,'maxlength="200"')}

@@ -39,7 +39,7 @@ const qrSvg = text => { const q=qrcode(0,'M'); q.addData(text); q.make(); const 
 /* Clinic colour, with readable text on top and a safe dark version for text on white */
 const lum = h => { const c=[1,3,5].map(i=>{const v=parseInt(h.slice(i,i+2),16)/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4}); return .2126*c[0]+.7152*c[1]+.0722*c[2]; };
 const darken = (h,f) => '#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*f).toString(16).padStart(2,'0')).join('');
-function setBrand(h){ if(!/^#[0-9a-f]{6}$/i.test(h||'')) h='#1C4037'; let ink=h; while(lum(ink)>.16) ink=darken(ink,.88); const s=document.documentElement.style; s.setProperty('--brand',ink); s.setProperty('--brand-deep',darken(ink,.62)); }
+function setBrand(h){ if(!/^#[0-9a-f]{6}$/i.test(h||'')) h='#1D5C96'; let ink=h; while(lum(ink)>.16) ink=darken(ink,.88); const s=document.documentElement.style; s.setProperty('--brand',ink); s.setProperty('--brand-deep',darken(ink,.62)); }
 
 const ICONS = {
  upright:'M7 17L17 7M9 7h8v8', plus:'M12 5v14M5 12h14',check:'M5 12.5l4.5 4.5L19 7.5',x:'M6 6l12 12M18 6L6 18',left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',down:'M5 9l7 7 7-7',
