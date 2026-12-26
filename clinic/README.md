@@ -41,4 +41,4 @@ Turning a clinic off hides its website. Its staff can still open their records.
 - The Readiness page is a guide, not legal advice. Its note about the Clinical Establishments Bill was written on 26 December 2026. Update it in `js/admin.js` when the start date is announced.
 - Have a Marathi and a Hindi speaker read the patient pages before a clinic goes live. The words are in `js/i18n.js` and `js/data.js`.
 
-Fonts: Anek and Tiro Devanagari (Open Font License, in `fonts/`). Libraries: supabase-js and qrcode-generator (MIT).
+Fonts: Manrope, Newsreader, DM Mono, Anek and Tiro Devanagari (Open Font License, in `fonts/`). The pictures in `img/` were made for this project in Blender; the scripts are in `art/`. Libraries: supabase-js and qrcode-generator (MIT).

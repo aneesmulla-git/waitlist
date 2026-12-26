@@ -69,6 +69,12 @@ const T = {
   questions:['Common questions','आम सवाल','नेहमीचे प्रश्न'],
   made_by:['Website by','वेबसाइट:','वेबसाइट:'],
   emergency:['In an emergency, call 108 for an ambulance. Do not wait for a booking.','आपात स्थिति में एम्बुलेंस के लिए 108 पर कॉल करें। बुकिंग का इंतज़ार न करें।','आपत्कालीन स्थितीत रुग्णवाहिकेसाठी 108 वर कॉल करा. बुकिंगची वाट पाहू नका.'],
+  see_fees:['See the fees','शुल्क देखें','शुल्क पाहा'],
+  qualification:['Qualification','योग्यता','शैक्षणिक पात्रता'],
+  next_free:['Next available','अगला समय','पुढील वेळ'],
+  explore:['Explore','देखें','पाहा'],
+  contact:['Contact','संपर्क','संपर्क'],
+  staff:['Clinic staff','क्लिनिक स्टाफ़','क्लिनिक कर्मचारी'],
   /* bills and prescriptions */
   bill:['Bill','बिल','बिल'], estimate:['Estimate','अनुमान','अंदाजपत्रक'], prescription:['Prescription','पर्चा','प्रिस्क्रिप्शन'],
   patient:['Patient','मरीज़','रुग्ण'], doctor:['Doctor','डॉक्टर','डॉक्टर'], date:['Date','दिनांक','दिनांक'], number:['No.','क्र.','क्र.'],
@@ -100,6 +106,17 @@ const RIGHTS = [
   ['Privacy, confidentiality and respectful care.','निजता, गोपनीयता और सम्मानपूर्ण देखभाल।','खासगीपणा, गोपनीयता आणि सन्मानपूर्वक सेवा.'],
   ['See the fees in advance and receive an itemised bill.','शुल्क पहले से देखना और मदवार बिल पाना।','शुल्क आधी पाहणे आणि तपशीलवार बिल मिळवणे.'],
 ];
+/* Two-part headings: the second part is set in the italic letter */
+const HEADS = {
+  about:[['Get to know','the clinic.'],['क्लिनिक को','जानिए।'],['क्लिनिकची','ओळख.']],
+  board:[['Fees in the','language you read.'],['शुल्क,','आपकी अपनी भाषा में।'],['शुल्क,','तुमच्या भाषेत.']],
+  fees:[['Every fee,','before you come.'],['हर शुल्क,','आने से पहले।'],['प्रत्येक शुल्क,','येण्याआधीच.']],
+  doctors:[['The people','who treat you.'],['आपका इलाज','करने वाले डॉक्टर।'],['तुमच्यावर उपचार','करणारे डॉक्टर.']],
+  how:[['Your visit,','step by step.'],['आपकी विज़िट,','कदम दर कदम।'],['तुमची भेट,','टप्प्याटप्प्याने.']],
+  visit:[['Come and','see us.'],['हमसे','मिलने आएँ।'],['आम्हाला','भेटायला या.']],
+  questions:[['Questions','people ask.'],['अक्सर पूछे','जाने वाले सवाल।'],['नेहमी विचारले','जाणारे प्रश्न.']],
+  rights:[['Your rights','as a patient.'],['मरीज़ के रूप में','आपके अधिकार।'],['रुग्ण म्हणून','तुमचे हक्क.']],
+};
 const STEPS = [
   [['Pick a time','समय चुनें','वेळ निवडा'],['See the fee, choose a doctor and a free time.','शुल्क देखें, डॉक्टर और खाली समय चुनें।','शुल्क पाहा, डॉक्टर आणि उपलब्ध वेळ निवडा.']],
   [['Get confirmation','पुष्टि पाएँ','खात्री मिळवा'],['The clinic confirms your appointment on WhatsApp.','क्लिनिक व्हाट्सऐप पर अपॉइंटमेंट पक्की करता है।','क्लिनिक व्हॉट्सॲपवर अपॉइंटमेंट निश्चित करते.']],

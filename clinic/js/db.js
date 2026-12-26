@@ -43,7 +43,7 @@ const Live = {
 };
 
 const Demo = {
-  key:'clinic.demo.v2', s:null, who:null,
+  key:'clinic.demo.v3', s:null, who:null,
   init(){ this.s = store.get(this.key); if(!this.s || this.s.day!==today()) this.reset(); this.who = store.get('clinic.who'); },
   /* Sample days move with the calendar, so the demo never looks stale */
   reset(){ this.s = demoSeed(); const c=this.s.clinics; const st=this.s.clinic_stats=[]; for(let d=-29;d<=0;d++){ const v=26+((d*d*7+d*3)%23+23)%23; st.push({clinic_id:c[0].id,day:addDays(today(),d),views:v,whatsapp:v>>3,calls:v>>4}); }

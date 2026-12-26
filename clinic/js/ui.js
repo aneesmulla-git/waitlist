@@ -39,10 +39,10 @@ const qrSvg = text => { const q=qrcode(0,'M'); q.addData(text); q.make(); const 
 /* Clinic colour, with readable text on top and a safe dark version for text on white */
 const lum = h => { const c=[1,3,5].map(i=>{const v=parseInt(h.slice(i,i+2),16)/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4}); return .2126*c[0]+.7152*c[1]+.0722*c[2]; };
 const darken = (h,f) => '#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*f).toString(16).padStart(2,'0')).join('');
-function setBrand(h){ if(!/^#[0-9a-f]{6}$/i.test(h||'')) h='#0B5563'; let ink=h; while(lum(ink)>.16) ink=darken(ink,.88); const s=document.documentElement.style; s.setProperty('--brand',ink); s.setProperty('--brand-deep',darken(ink,.62)); }
+function setBrand(h){ if(!/^#[0-9a-f]{6}$/i.test(h||'')) h='#1C4037'; let ink=h; while(lum(ink)>.16) ink=darken(ink,.88); const s=document.documentElement.style; s.setProperty('--brand',ink); s.setProperty('--brand-deep',darken(ink,.62)); }
 
 const ICONS = {
- plus:'M12 5v14M5 12h14',check:'M5 12.5l4.5 4.5L19 7.5',x:'M6 6l12 12M18 6L6 18',left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',down:'M5 9l7 7 7-7',
+ upright:'M7 17L17 7M9 7h8v8', plus:'M12 5v14M5 12h14',check:'M5 12.5l4.5 4.5L19 7.5',x:'M6 6l12 12M18 6L6 18',left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',down:'M5 9l7 7 7-7',
  cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',users:'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 20c.4-3.6 3-5.5 6.5-5.500s6.1 1.9 6.5 5.500M16 4.500a3.5 3.5 0 010 6.300M18 14.800c2 .7 3.2 2.5 3.5 5.2',
  rupee:'M7 5h10M7 9h10M7 5h3.500a4 4 0 010 8H7l7 7',bill:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',home:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',chart:'M4 20h16M7 20v-7M12 20V5M17 20v-10',
  shield:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5',gear:'M12 15.500a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM12 2.500v3M12 18.500v3M2.5 12h3M18.5 12h3M5.3 5.300l2.1 2.100M16.6 16.600l2.1 2.100M5.3 18.700l2.1-2.100M16.6 7.400l2.1-2.1',
